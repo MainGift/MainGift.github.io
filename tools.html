@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+    <head>
+        <title>欢迎来到Maingift Github！- 个人博客与资源分享</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="index.css">
+        <style>
+        /* 仅补充右侧工具列表所需的最小样式，不改变整体配色 */
+        .tool-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .tool-card {
+            display: block;
+            flex: 0 0 180px;
+            padding: 12px 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-decoration: none;
+            color: inherit;
+            background: #fff;
+        }
+
+        .tool-card:hover {
+            border-color: #888;
+        }
+
+        .tool-card .tool-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .tool-card .tool-desc {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .tool-card .tool-link {
+            font-size: 13px;
+            color: #06c;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+    </style>
+    </head>
+    <body>
+        <div class="content">
+            <div class="Side-Menu-Box">
+                <div class="Side-Menu">
+                    <input type="checkbox" id="homepage-menu">
+                    <label for="homepage-menu" style="font-size: 30px;">
+                        <a href="index.html" class="Menu" target="_self">
+                            首页
+                        </a>
+                    </label>
+                </div>
+                <div class="Side-Menu">
+                    <input type="checkbox" id="sources-menu">
+                    <label for="sources-menu" >
+                        <a href="sources.html" class="Menu" target="_self">
+                            镜像源
+                        </a>
+                    </label>
+                </div>
+                <div class="Side-Menu">
+                    <input type="checkbox" id="teach-menu">
+                    <label for="teach-menu" >
+                        <a href="tutorial.html" class="Menu" target="_self">
+                            教程
+                        </a>
+                    </label>
+                </div>
+                <div class="Side-Menu">
+                    <input type="checkbox" id="tools-menu">
+                    <label for="tools-menu" >
+                        <a href="tools.html" class="Menu" target="_self">
+                            工具集
+                        </a>
+                    </label>
+                </div>
+            </div>
+            <div class="Content-Page">
+            <span class="BigTitle">工具集</span>
+            <br><br>
+
+            <div class="tool-list">
+                <a href="tools/resistor.html" class="tool-card" target="_blank">
+                    <div class="tool-name">等效电阻计算</div>
+                    <div class="tool-desc">绘制电阻网络并计算等效电阻</div>
+                    <div class="tool-link">tools/resistor</div>
+                </a>
+            </div>
+
+            <p class="paragraph">
+                <del style="font-size: 20px; text-decoration: none;">
+                    工具是静态的，数据不上传服务器。
+                </del>
+            </p>
+            <br>
+
+            <span class="BigTitle">开</span>
+            <span class="BigTitle">发</span>
+            <span class="BigTitle">日</span>
+            <span class="BigTitle">志</span>
+
+            <p class="paragraph">[2024/04/21] 注册</p>
+            <p class="paragraph">[2026/12/19] 添加工具集</p>
+        </div>
+        </div>
+    </body>
+</html>

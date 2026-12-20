@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码格式化小工具</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column;
+    background: #1e1f22; color: #d7d7d7;
+    font-family: "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 8px 12px; background: #26282c; border-bottom: 1px solid #35383d;
+  }
+  .title { font-size: 14px; font-weight: 600; margin-right: 8px; color: #c8ccd4; }
+  button, select {
+    background: #3a3d42; color: #e6e6e6; border: 1px solid #4a4e55;
+    padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { background: #474c54; }
+  button:active { background: #2f3237; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #2b5f8f; border-color: #3b78ad; }
+  button.primary:hover { background: #346ea6; }
+  .sep { width: 1px; height: 22px; background: #41454b; margin: 0 4px; }
+  main { flex: 1; display: flex; gap: 8px; padding: 8px; min-height: 0; }
+  textarea {
+    flex: 1 1 0; min-width: 0; background: #16171a; color: #d8d8d8;
+    border: 1px solid #35383d; border-radius: 4px; padding: 10px;
+    font: 13px/1.55 Consolas, "Courier New", monospace;
+    resize: none; tab-size: 4; overflow: auto; outline: none; white-space: pre;
+  }
+  textarea:focus { border-color: #4b7fb0; }
+  footer {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px; background: #26282c; border-top: 1px solid #35383d;
+    font-size: 12px; color: #8b9199; min-height: 30px;
+  }
+  #status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #status.ok { color: #7fbf7f; }
+  #status.err { color: #e06c6c; }
+  #status.warn { color: #d7b163; }
+  @media (max-width: 760px) { main { flex-direction: column; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "@wasm-fmt/runtime": "https://cdn.jsdelivr.net/npm/@wasm-fmt/runtime@0.2.1/+esm"
+  }
+}
+</script>
+</head>
+<body>
+
+<header>
+  <span class="title">代码格式化</span>
+  <select id="lang" title="语言">
+    <option value="auto">自动识别</option>
+    <option value="js">JavaScript</option>
+    <option value="json">JSON</option>
+    <option value="html">HTML</option>
+    <option value="py">Python</option>
+    <option value="c">C</option>
+    <option value="cpp">C++</option>
+  </select>
+  <button id="btn-format" class="primary" title="标准格式化（美化）">标准格式化</button>
+  <button id="btn-minify" title="删注释、去多余空白，尽量压成一行">压缩</button>
+  <button id="btn-strip" title="只删除注释">去注释</button>
+  <span class="sep"></span>
+  <button id="btn-copy">复制结果</button>
+  <button id="btn-clear">清空</button>
+</header>
+
+<main>
+  <textarea id="src" spellcheck="false" wrap="off"
+    placeholder="在这里粘贴代码（支持把文件拖进来）…"></textarea>
+  <textarea id="dst" spellcheck="false" wrap="off" placeholder="结果…"></textarea>
+</main>
+
+<footer>
+  <span id="status">加载中…</span>
+  <span>JS/JSON/HTML：prettier + terser · Python/C++：ruff / clang-format (wasm)</span>
+</footer>
+
+<script src="vendor/prettier/standalone.js"></script>
+<script src="vendor/prettier/parser-babel.js"></script>
+<script src="vendor/prettier/parser-html.js"></script>
+<script src="vendor/prettier/parser-postcss.js"></script>
+<script src="vendor/terser.min.js"></script>
+<script src="lexer.js"></script>
+<script src="html.js"></script>
+<script src="app.js"></script>

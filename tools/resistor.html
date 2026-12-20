@@ -16,7 +16,6 @@
     overflow: hidden;
   }
 
-  /* ---------- 画布 ---------- */
   .board { flex: 1 1 auto; position: relative; padding: 18px; min-width: 0; }
   svg#svg {
     width: 100%; height: 100%; display: block;
@@ -33,7 +32,6 @@
     border: 1px solid #eef2f7;
   }
 
-  /* ---------- 侧栏 ---------- */
   .panel {
     width: 336px; flex: 0 0 336px;
     background: #fff; border-left: 1px solid #e2e8f0;
@@ -152,9 +150,6 @@
 <script>
 "use strict";
 
-/* =========================================================
-   1. 精确分数（BigInt 有理数）
-   ========================================================= */
 function bgcd(a, b) {
   a = a < 0n ? -a : a;
   b = b < 0n ? -b : b;
@@ -185,7 +180,6 @@ function fmtDecimal(f) {
   return s;
 }
 
-/** 解析用户输入的阻值：整数 / 小数 / 分数 / k、M 后缀 */
 function parseRes(text) {
   if (text === null || text === undefined) return null;
   let s = String(text).trim().replace(/\s+/g, "");
@@ -209,9 +203,6 @@ function parseRes(text) {
   return null;
 }
 
-/* =========================================================
-   2. 精确线性方程组求解（高斯消元，纯分数）
-   ========================================================= */
 function solveLinear(A, b) {
   const n = b.length;
   const M = A.map((row, i) => [...row, b[i]]);
@@ -240,14 +231,6 @@ function solveLinear(A, b) {
   return x;
 }
 
-/* =========================================================
-   3. 电路求解：节点电压法
-      思路：
-        a) 导线（0Ω）用并查集合并为同一电气节点
-        b) 在合并后的节点上建电导矩阵 G
-        c) 端点 A 注入 1A、端点 B 接地，解 G·V = I
-        d) R_eq = V[A] - V[B] = V[A]（因为 B 接地电位为 0）
-   ========================================================= */
 function solveEq() {
   if (terminals.length < 2) return { kind: "none" };
 
@@ -257,7 +240,6 @@ function solveEq() {
   const tIdx = idToIdx.get(terminals[1].id);
   if (sIdx === undefined || tIdx === undefined) return { kind: "none" };
 
-  /* --- 并查集：合并理想导线 --- */
   const parent = nodes.map((_, i) => i);
   const find = (x) => {
     while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
@@ -274,18 +256,16 @@ function solveEq() {
   const sRoot = find(sIdx), tRoot = find(tIdx);
   if (sRoot === tRoot) return { kind: "zero" };
 
-  /* --- 收集电阻边 --- */
   const edges = [];
   for (const el of elements) {
     if (el.type !== "resistor" || !el.r || el.r.n === 0n) continue;
     const ia = idToIdx.get(el.a), ib = idToIdx.get(el.b);
     if (ia === undefined || ib === undefined) continue;
     const ra = find(ia), rb = find(ib);
-    if (ra === rb) continue;              // 电阻被导线短接，忽略
+    if (ra === rb) continue;
     edges.push({ u: ra, v: rb, r: el.r });
   }
 
-  /* --- 从 A 出发 BFS，只保留可达的连通分量（避免矩阵奇异） --- */
   const adj = new Map();
   for (const e of edges) {
     if (!adj.has(e.u)) adj.set(e.u, []);
@@ -303,7 +283,6 @@ function solveEq() {
   }
   if (!seen.has(tRoot)) return { kind: "inf" };
 
-  /* --- 分配矩阵下标，B 节点接地（-1） --- */
   const index = new Map();
   let m = 0;
   for (const r of seen) index.set(r, r === tRoot ? -1 : m++);
@@ -315,7 +294,7 @@ function solveEq() {
   for (const e of edges) {
     if (!seen.has(e.u)) continue;
     const iu = index.get(e.u), iv = index.get(e.v);
-    const g = F(e.r.d, e.r.n);            // 电导 = 1/R
+    const g = F(e.r.d, e.r.n);
     if (iu >= 0) G[iu][iu] = fAdd(G[iu][iu], g);
     if (iv >= 0) G[iv][iv] = fAdd(G[iv][iv], g);
     if (iu >= 0 && iv >= 0) {
@@ -326,16 +305,13 @@ function solveEq() {
 
   const si = index.get(sRoot);
   if (si === undefined || si < 0) return { kind: "zero" };
-  b[si] = F(1n);                          // 注入 1A 电流
+  b[si] = F(1n);
 
   const x = solveLinear(G, b);
   if (!x) return { kind: "none" };
   return { kind: "ok", frac: x[si] };
 }
 
-/* =========================================================
-   4. 状态与几何工具
-   ========================================================= */
 const W = 900, H = 600, GRID = 20;
 
 let nodes = [];
@@ -343,7 +319,7 @@ let elements = [];
 let nextNodeId = 0;
 let nextElId = 0;
 let mode = "wire";
-let terminals = [];        // 最多 2 个节点对象：[A, B]
+let terminals = [];
 let selectedEl = null;
 let drag = null;
 
@@ -394,7 +370,6 @@ function pointerPos(e) {
   return { x: p.x, y: p.y };
 }
 
-/** 电阻的几何：两端引线 + 中间矩形 */
 function resistorGeo(a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const len = Math.hypot(dx, dy);
@@ -424,13 +399,9 @@ function resistorGeo(a, b) {
   };
 }
 
-/* =========================================================
-   5. 渲染
-   ========================================================= */
 function render() {
   const parts = [];
 
-  // ---- 元件 ----
   for (const el of elements) {
     const a = nodeById(el.a), b = nodeById(el.b);
     if (!a || !b) continue;
@@ -454,7 +425,6 @@ function render() {
     }
   }
 
-  // ---- 拖拽预览 ----
   if (drag && drag.moved) {
     const g = snapGrid(drag.cx, drag.cy);
     parts.push(`<line x1="${drag.sx}" y1="${drag.sy}" x2="${g.x}" y2="${g.y}"
@@ -462,7 +432,6 @@ function render() {
     parts.push(`<circle cx="${g.x}" cy="${g.y}" r="4" fill="#94a3b8"/>`);
   }
 
-  // ---- 节点 ----
   for (const nd of nodes) {
     const i = terminals.indexOf(nd);
     const color = i === 0 ? "#16a34a" : i === 1 ? "#ea580c" : "#334155";
@@ -477,9 +446,6 @@ function render() {
   scene.innerHTML = parts.join("");
 }
 
-/* =========================================================
-   6. 结果与面板
-   ========================================================= */
 const $ = (id) => document.getElementById(id);
 
 function updateResult() {
@@ -557,9 +523,6 @@ function toggleTerminal(nd) {
   updateResult();
 }
 
-/* =========================================================
-   7. 交互
-   ========================================================= */
 svg.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   e.preventDefault();
@@ -594,7 +557,6 @@ svg.addEventListener("pointerup", (e) => {
   drag = null;
   const p = pointerPos(e);
 
-  // —— 单击（未拖动）——
   if (!d.moved) {
     if (d.fromNode) {
       toggleTerminal(d.fromNode);
@@ -606,7 +568,6 @@ svg.addEventListener("pointerup", (e) => {
     return;
   }
 
-  // —— 拖动：创建元件 ——
   const startNode = d.fromNode || getOrCreateNode(d.sx, d.sy);
   const endNode = getOrCreateNode(p.x, p.y);
 
@@ -635,7 +596,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* ----- 侧栏按钮 ----- */
 $("modeWire").addEventListener("click", () => {
   mode = "wire";
   $("modeWire").classList.add("active");
@@ -708,9 +668,6 @@ $("btnClear").addEventListener("click", () => {
   render();
 });
 
-/* =========================================================
-   8. 启动
-   ========================================================= */
 updateInspector();
 updateResult();
 render();
